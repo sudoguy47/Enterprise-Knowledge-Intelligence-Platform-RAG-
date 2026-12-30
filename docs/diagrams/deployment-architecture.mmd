@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph Local["Local Development Mode (Verified)"]
+        LBrowser["Browser\nhttp://localhost:5173"] --> LVite["Vite Dev Server\nProxy /api,/mcp,/health -> :8080"]
+        LVite --> LFAPI["Uvicorn FastAPI\n127.0.0.1:8080 (inline ingestion)"]
+        LFAPI --> LPG[("ekip-postgres\npgvector:pg16 :5432")]
+        LFAPI --> LQD[("ekip-qdrant\nqdrant:v1.12.6 :6333")]
+        LFAPI --> LRD[("ekip-redis\nredis:7-alpine :6379")]
+    end
+
+    subgraph Prod["Containerized Deployment (docker-compose.yml)"]
+        Client["HTTPS Client"] --> Nginx["frontend (nginx:1.27-alpine)\nSPA + Reverse Proxy"]
+        Nginx --> API["backend (python:3.12-slim)\nAlembic + Uvicorn :8000"]
+        API --> Redis[("redis:7-alpine\nCache, Rate Limit, Broker")]
+        Worker["worker (Dramatiq)\n2 procs x 4 threads"] --> Redis
+        API --> PG[("postgres (pgvector:pg16)")]
+        Worker --> PG
+        API --> Qdrant[("qdrant (v1.12.6)")]
+        Worker --> Qdrant
+        Prom["Prometheus Scrape\n/api/v1/admin/metrics"] -.-> API
+        Prom -.-> Qdrant
+        Ext["Optional Cloud LLMs\n(OpenAI / Anthropic / Gemini / Ollama)"] -.-> API
+    end

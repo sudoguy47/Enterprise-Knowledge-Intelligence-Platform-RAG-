@@ -1,0 +1,17 @@
+flowchart LR
+    Q["User Query\n+ Optional Chat History"] --> ACL["resolve_access_scope()\n(org_id, workspace_id, allowed_doc_ids)"]
+    ACL --> Empty{"allowed_doc_ids\nempty?"}
+    Empty -->|Yes| Zero["Return Empty Hits\n(No DB/Vector Leak)"]
+    Empty -->|No| QU["Query Understanding\nNormalize, Classify, Expand, Multi-Query, Coref"]
+    QU --> Cache{"Redis Cache\nKey includes acl_hash"}
+    Cache -->|Hit| Out["Return RetrievalTrace"]
+    Cache -->|Miss| Guard["Embedding Compatibility Guard\n(Model & Dimension Check)"]
+    Guard --> Dense["Dense Retrieval\nQdrant OR pgvector\n(Pre-Filtered by ACL)"]
+    Guard --> Sparse["Sparse Retrieval\nBM25Okapi + Exact Phrase Boost\n(Pre-Filtered by ACL)"]
+    Guard -.->|If graph_rag/agentic| Graph["Knowledge Graph BFS\n(1-2 Hops, ACL-Filtered Edges)"]
+    Dense --> Fuse["Hybrid Fusion\nRRF (k=60) or Weighted (alpha=0.6)"]
+    Sparse --> Fuse
+    Graph -.-> Fuse
+    Fuse --> Dedup["Near-Duplicate Pruning\n(Jaccard >= 0.88)"]
+    Dedup --> RR["Cross-Encoder Reranker\nms-marco-MiniLM-L-6-v2"]
+    RR --> Out

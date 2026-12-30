@@ -1,0 +1,60 @@
+flowchart TB
+    User["User / Browser"] --> FE["React 18 + Vite Workbench\n(20 Routes, Tailwind CSS)"]
+    MCPClient["External MCP Client"] --> MCP["MCP JSON-RPC 2.0\nPOST /mcp (11 Tools)"]
+
+    subgraph Backend["FastAPI Modular Monolith (backend/app/)"]
+        MW["Security & Observability Middleware\n(CORS, CSP, Correlation ID, structlog)"]
+        Auth["Auth & RBAC Layer\n(Argon2id, JWT, Refresh Rotation)"]
+        ACL["Pre-Retrieval AccessScope Resolver\n(org_id, workspace_id, allowed_doc_ids)"]
+        Docs["Document & Collection Service"]
+        Ingest["20-Stage Ingestion Pipeline\n(11 Parsers, RapidOCR, 6 Chunkers)"]
+        Emb["Embedding Service\n(all-MiniLM-L6-v2, 384d CPU)"]
+        Ret["Hybrid Retrieval Engine\n(Dense + BM25 + RRF/Weighted + Graph)"]
+        RR["Cross-Encoder Reranker\n(ms-marco-MiniLM-L-6-v2)"]
+        RAG["RAG Orchestrator\n(Context Assembler, Conflict Check, Citation Verifier)"]
+        LLM["LLM Provider Abstraction\n(local_extractive | OpenAI | Anthropic | Gemini | Ollama)"]
+        Eval["Evaluation Framework\n(Retrieval & Generation Metrics)"]
+        Obs["Metrics & Audit Logger\n(/health/ready, /admin/metrics)"]
+    end
+
+    FE -->|/api/v1/* + SSE| MW
+    MCP --> Auth
+    MW --> Auth
+    Auth --> ACL
+    Auth --> Docs
+    Docs --> Ingest
+    Ingest --> Emb
+    ACL --> Ret
+    Ret --> RR
+    RR --> RAG
+    RAG --> LLM
+    Eval --> RAG
+    MW --> Obs
+
+    subgraph Data["Backing Infrastructure (Docker Compose)"]
+        PG[("PostgreSQL 16 + pgvector\n(34 Tables, HNSW Cosine)")]
+        QD[("Qdrant v1.12.6\n(ekip_chunks_v1)")]
+        RD[("Redis 7\n(Cache, Rate Limit, Dramatiq Broker)")]
+        FS[("Local File Storage\n(data/uploads)")]
+    end
+
+    Worker["Dramatiq Worker\n(Optional Async Mode)"] -.-> RD
+    Worker -.-> Ingest
+    Docs --> FS
+    Docs --> PG
+    Ingest --> PG
+    Ingest --> QD
+    Emb <--> RD
+    Ret --> QD
+    Ret --> PG
+    Ret <--> RD
+    Obs --> PG
+
+    classDef fe fill:#1e3a5f,stroke:#3b82f6,color:#e6edf3
+    classDef be fill:#1e293b,stroke:#6366f1,color:#e6edf3
+    classDef ai fill:#2e1065,stroke:#a855f7,color:#e6edf3
+    classDef db fill:#064e3b,stroke:#10b981,color:#e6edf3
+    class FE,MCPClient fe
+    class MW,Auth,ACL,Docs,Ingest,MCP,Eval,Obs,Worker be
+    class Emb,Ret,RR,RAG,LLM ai
+    class PG,QD,RD,FS db

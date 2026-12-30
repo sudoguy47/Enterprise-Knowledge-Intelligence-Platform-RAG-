@@ -1,0 +1,9 @@
+flowchart LR
+    DS["Golden Dataset\n(enterprise_golden_v1.json\n10 Docs, 24 Cases)"] --> Run["Evaluation Runner\n(evaluation/benchmarks/run_benchmarks.py\nor POST /api/v1/evaluations/runs)"]
+    Run --> RAG["execute_rag_pipeline()\n(use_cache=False)"]
+    RAG --> RM["Retrieval Metrics\nPrecision@K, Recall@K,\nHitRate@K, MRR, NDCG@K"]
+    RAG --> GM["Generation Metrics\nFaithfulness, Answer Relevancy,\nContext Precision/Recall,\nCitation Acc/Cov, Hallucination"]
+    RM --> DB[("PostgreSQL\nevaluation_runs &\nevaluation_case_results")]
+    GM --> DB
+    DB --> UI["Evaluations Dashboard\n(/evaluations)"]
+    DB --> Rep["BENCHMARK_REPORT.md &\nbenchmark_results.json"]

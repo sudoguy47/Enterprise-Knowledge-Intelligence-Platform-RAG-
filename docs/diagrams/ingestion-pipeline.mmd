@@ -1,0 +1,25 @@
+flowchart TD
+    S1["1_upload_received\nMultipart Upload or Replace"] --> S2["2_file_validated\nPath Traversal & Signature Guard"]
+    S2 --> S3["3_file_type_detected & 4_mime_verified\n11-Format Allowlist + Magic Bytes"]
+    S3 --> S5["5_size_validated & 6_hash_checked\nSHA-256 Duplicate Detection"]
+    S5 -->|Duplicate reject| ERR["HTTP 409 Conflict\n(or skip / new_version)"]
+    S5 --> S7["7_metadata_extracted & 8_text_extracted\nParserRegistry (11 Formats)"]
+    S7 --> S9["9_layout_parsed & 10_tables_extracted\nMarkdown Tables & Headings"]
+    S9 --> OCRCheck{"Scanned PDF page\n(<40 chars text)?"}
+    OCRCheck -->|Yes| S11["11_ocr_processed\nRapidOCR ONNX / pytesseract"]
+    OCRCheck -->|No| S12["12_figures_extracted\nImage/Slide Metadata"]
+    S11 --> S12
+    S12 --> S13["13_content_normalized\nWhitespace + Prompt-Injection Scan"]
+    S13 --> S14["14_document_classified\nRule-Based Category Classifier"]
+    S14 --> S15["15_chunks_generated\n6 Strategies + Atomic Protectors"]
+    S15 --> S16["16_embeddings_generated\nall-MiniLM-L6-v2 + Redis Cache"]
+    S16 --> S17["17_vectors_indexed\nDual Upsert: Qdrant + pgvector"]
+    S17 --> S18["18_keyword_indexed\nBM25 Corpus Ready (Leaf Chunks)"]
+    S18 --> S19["19_metadata_persisted\nKG Extraction, Version Switch, Cache Bust"]
+    S19 --> S20["20_completed\nstatus=indexed, progress=100%"]
+
+    S7 -.->|Exception| FAIL["Job status=failed\nerror_stage & error_message"]
+    S15 -.->|Exception| FAIL
+    S16 -.->|Exception| FAIL
+    S17 -.->|Exception| FAIL
+    FAIL -->|POST /ingestion/jobs/{id}/retry| S1

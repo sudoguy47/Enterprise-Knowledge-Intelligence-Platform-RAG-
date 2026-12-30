@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph Untrusted["External / Untrusted Zone"]
+        U["End User / MCP Client"]
+        Files["Uploaded Files\n(Treated as Untrusted Input)"]
+    end
+
+    subgraph AppBoundary["Application & Auth Boundary"]
+        GW["FastAPI Gateway\nHeaders, CORS, Rate Limit"]
+        JWT["JWT + RBAC Verification\n(No Secrets to Frontend)"]
+        Val["Upload Validator\nMagic Bytes, XXE, Zip Bomb, Path Traversal"]
+        PI["Prompt-Injection Scanner\n& XML Delimiter Isolation"]
+    end
+
+    subgraph TenantBoundary["Tenant & Pre-Retrieval ACL Boundary"]
+        Scope["AccessScope Resolver\n(org_id, workspace_id, allowed_doc_ids, acl_hash)"]
+    end
+
+    subgraph DataBoundary["Isolated Storage Boundary"]
+        PG[("PostgreSQL + pgvector\nSQL WHERE tenant + doc IDs")]
+        QD[("Qdrant\nPayload Filter must=[org, ws, doc_ids]")]
+        RD[("Redis Cache\nKeyed by acl_hash")]
+        KG[("Knowledge Graph\nBFS Restricted to allowed_doc_ids")]
+    end
+
+    subgraph ExtBoundary["External Provider Boundary (Optional)"]
+        Cloud["OpenAI / Anthropic / Gemini / Ollama\n(Only Receives Delimited Evidence When Configured)"]
+    end
+
+    U -->|TLS / Bearer Token| GW --> JWT --> Scope
+    Files --> Val --> PI
+    Scope --> PG
+    Scope --> QD
+    Scope --> RD
+    Scope --> KG
+    PI --> Cloud
+    style Untrusted stroke:#f87171,stroke-dasharray: 5 5
+    style TenantBoundary stroke:#e5a93c,stroke-dasharray: 5 5
+    style ExtBoundary stroke:#fb923c,stroke-dasharray: 5 5

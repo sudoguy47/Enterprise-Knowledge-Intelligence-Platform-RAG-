@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant C as Client / Frontend
+    participant API as FastAPI Gateway
+    participant RL as Redis Rate Limiter
+    participant DB as PostgreSQL (users/tokens/rbac)
+
+    C->>API: POST /api/v1/auth/login (email, password)
+    API->>RL: Check sliding window rl:login:{ip}:{email}
+    alt Rate limit exceeded
+        RL-->>API: RateLimitError
+        API-->>C: 429 Too Many Requests
+    else Allowed
+        API->>DB: Fetch user & verify Argon2id password hash
+        alt Invalid credentials
+            API->>DB: Write audit_logs (auth.login_failed)
+            API-->>C: 401 Unauthorized
+        else Valid
+            API->>DB: Persist hashed refresh_token (jti, family_id)
+            API->>DB: Write audit_logs (auth.login)
+            API-->>C: 200 OK (access_token JWT, refresh_token)
+        end
+    end
+
+    C->>API: Protected Request (Authorization: Bearer JWT)
+    API->>API: decode_access_token() + validate exp/type
+    API->>DB: Resolve Membership, Role, Permissions, Workspace
+    API->>DB: resolve_access_scope() (pre-retrieval ACL IDs)
+    alt Insufficient role/permission
+        API-->>C: 403 Forbidden
+    else Authorized
+        API-->>C: 200 OK (tenant & ACL scoped data)
+    end

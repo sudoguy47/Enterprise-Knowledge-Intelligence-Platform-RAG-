@@ -1,0 +1,54 @@
+name: Docs Validation
+
+on:
+  push:
+    branches: ["main", "docs/**"]
+    paths: ["**/*.md", "docs/**"]
+  pull_request:
+    paths: ["**/*.md", "docs/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-links-and-mermaid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate relative Markdown links and Mermaid diagram headers
+        run: |
+          python - <<'EOF'
+          import os, re, sys
+          from pathlib import Path
+
+          root = Path(".")
+          link_re = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)")
+          errors = []
+          skip = {".git", "node_modules", ".venv", "dist", "data"}
+
+          for md in root.rglob("*.md"):
+              if any(p in skip for p in md.parts):
+                  continue
+              text = md.read_text(encoding="utf-8", errors="ignore")
+              for m in link_re.finditer(text):
+                  target = m.group(1).strip()
+                  if not target or target.startswith(("http://", "https://", "mailto:", "file://")):
+                      continue
+                  resolved = (md.parent / target).resolve()
+                  if not resolved.exists():
+                      errors.append(f"Broken link in {md}: -> {target}")
+
+          valid_starts = ("flowchart ", "graph ", "sequenceDiagram", "erDiagram", "stateDiagram", "classDiagram")
+          for mmd in (root / "docs" / "diagrams").glob("*.mmd"):
+              first = mmd.read_text(encoding="utf-8").strip().splitlines()[0].strip()
+              if not first.startswith(valid_starts):
+                  errors.append(f"Invalid Mermaid header in {mmd}: {first}")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("All relative Markdown links and Mermaid diagram headers are valid.")
+          EOF

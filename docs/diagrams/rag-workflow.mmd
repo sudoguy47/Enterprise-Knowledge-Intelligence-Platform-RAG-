@@ -1,0 +1,19 @@
+flowchart TD
+    Q["Query + AccessScope"] --> Ret["retrieve_hybrid()\n(Dense + BM25 + Fusion + Rerank)"]
+    Ret --> Mode{"orchestration_mode"}
+    Mode -->|crag / agentic| Conf{"Top rerank_prob\n< 0.35?"}
+    Conf -->|Yes| Retry["CRAG Broadened Fallback Retrieval\n(Weighted + HyDE + Graph)"]
+    Conf -->|No| Ctx
+    Retry --> Ctx
+    Mode -->|agentic| Decomp["Decompose Sub-Queries\n& Iterative Merge"]
+    Decomp --> Ctx
+    Mode -->|baseline / self_rag / graph_rag| Ctx["Context Assembler\n(tiktoken Budget, Parent-Child Expand,\nInjection Scan, Conflict Detector)"]
+    Ctx --> Gen["LLM Provider\n(local_extractive | OpenAI | Anthropic | Gemini | Ollama)"]
+    Gen --> Insuff{"Insufficient\nEvidence?"}
+    Insuff -->|Yes| Abstain["Explicit Abstention Response\n(No Speculation)"]
+    Insuff -->|No| SRAG{"orchestration_mode\n== self_rag?"}
+    SRAG -->|Yes| Prune["Self-RAG Claim Support Filter\n(Prune Unsupported Bullets)"]
+    SRAG -->|No| Verify
+    Prune --> Verify["Citation Verifier\n(Check [S#] Markers, Doc ID, Quote Overlap)"]
+    Abstain --> Stream["SSE Stream / JSON Response\n(retrieval_trace, token, citations, done)"]
+    Verify --> Stream

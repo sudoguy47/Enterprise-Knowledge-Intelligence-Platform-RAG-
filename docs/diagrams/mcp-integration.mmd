@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant MC as External MCP Client
+    participant EP as POST /mcp (JSON-RPC 2.0)
+    participant Auth as JWT + Permission Guard
+    participant RL as Redis Rate Limiter (120/min)
+    participant Cat as MCP Tool Registry (11 Tools)
+    participant RAG as Knowledge / RAG Services
+    participant AL as audit_logs
+
+    MC->>EP: initialize
+    EP-->>MC: protocolVersion 2024-11-05, serverInfo ekip-rag-mcp
+    MC->>EP: tools/list (Bearer JWT)
+    EP->>Auth: Validate token
+    EP-->>MC: 9 read-only + 2 mutating tool schemas
+
+    MC->>EP: tools/call (e.g. query_knowledge_base / delete_document)
+    EP->>Auth: Validate token & requiredPermission (mcp:read / mcp:write / documents:delete)
+    EP->>RL: Check mcp:{user_id}
+    alt Unauthorized or missing confirm=true
+        EP->>AL: Log outcome=denied
+        EP-->>MC: JSON-RPC error
+    else Authorized
+        EP->>Cat: Resolve AccessScope & execute tool
+        Cat->>RAG: Query / Summarize / Compare / Reindex / Delete
+        RAG-->>Cat: Structured result
+        EP->>AL: Log outcome=success
+        EP-->>MC: content + structuredContent (isError: false)
+    end

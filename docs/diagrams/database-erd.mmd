@@ -1,0 +1,40 @@
+erDiagram
+    organizations ||--o{ workspaces : has
+    organizations ||--o{ teams : defines
+    organizations ||--o{ memberships : grants
+    users ||--o{ memberships : holds
+    users ||--o{ refresh_tokens : owns
+    users ||--o{ password_reset_tokens : requests
+    roles ||--o{ memberships : assigned
+    roles ||--o{ role_permissions : maps
+    permissions ||--o{ role_permissions : defines
+    teams ||--o{ team_memberships : contains
+    users ||--o{ team_memberships : joins
+
+    workspaces ||--o{ collections : organizes
+    workspaces ||--o{ documents : stores
+    collections ||--o{ collection_documents : links
+    documents ||--o{ collection_documents : assigned
+    documents ||--o{ document_versions : versions
+    documents ||--o{ document_acls : restricts
+    documents ||--o{ ingestion_jobs : tracks
+    document_versions ||--o{ document_chunks : splits
+    document_chunks ||--o| document_chunks : parent_child
+    embeddings_metadata ||--o{ document_chunks : describes
+
+    workspaces ||--o{ kg_entities : hosts
+    kg_entities ||--o{ kg_relationships : source_target
+    documents ||--o{ kg_relationships : backs
+    kg_entities ||--o{ kg_entity_mentions : mentions
+    document_chunks ||--o{ kg_entity_mentions : anchors
+
+    workspaces ||--o{ conversations : scopes
+    conversations ||--o{ messages : contains
+    messages ||--o{ citations : cites
+    document_chunks ||--o{ citations : verifies
+    messages ||--o{ feedback : receives
+
+    evaluation_datasets ||--o{ evaluation_cases : contains
+    evaluation_datasets ||--o{ evaluation_runs : evaluates
+    evaluation_runs ||--o{ evaluation_case_results : records
+    organizations ||--o{ audit_logs : audits

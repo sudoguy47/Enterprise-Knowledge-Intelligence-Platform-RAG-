@@ -1,0 +1,113 @@
+{
+  "name": "Enterprise Knowledge Intelligence Golden v1",
+  "version": "1.0",
+  "description": "10 interconnected enterprise documents across Security, SRE, Architecture, Compliance, Finance, Legal, and Product—including an intentional retention policy conflict and unanswerable out-of-scope queries.",
+  "documents": [
+    {
+      "doc_key": "security_policy_v1",
+      "title": "Enterprise Security Policy v1",
+      "filename": "security_policy_v1.md",
+      "category": "security_policy",
+      "tags": ["iso27001", "security", "mfa", "encryption"],
+      "content": "# Enterprise Security Policy v1\n\n## Authentication and Access\nAuthGateway depends on OAuth2 and OIDC with short-lived JWT access tokens (30 minutes TTL). All production engineers must enforce hardware MFA (FIDO2/WebAuthn) on corporate SSO and VPN endpoints. RBAC governs workspace access through five roles: viewer, editor, workspace_admin, org_admin, and super_admin.\n\n## Cryptographic Standards\nAll customer data at rest is encrypted using AES-256-GCM managed by KeyVaultService. All internal and external network traffic requires TLS 1.3 or mTLS. Production signing keys and database credentials must rotate every 90 days.\n\n## Logging and Retention\nStandard application log retention period is 90 days in cold object storage. ISO-27001 governs quarterly user access reviews operated by the Security Team.\n"
+    },
+    {
+      "doc_key": "compliance_addendum_2026",
+      "title": "SOC 2 Type II Compliance Addendum 2026",
+      "filename": "compliance_addendum_2026.md",
+      "category": "compliance",
+      "tags": ["soc2", "gdpr", "retention", "audit"],
+      "content": "# SOC 2 Type II Compliance Addendum 2026\n\n## Updated Retention Mandate\nEffective January 2026, standard application log retention period is 365 days in immutable WORM storage to satisfy SOC 2 Type II audit requirements. Security audit trails are retained for 7 years.\n\n## Privacy and GDPR\nAuthGateway integrates with AuditVault to record every privileged access decision. GDPR data subject deletion requests must be fulfilled within 30 days by the Data Protection Officer. Cross-border PII transfers require Standard Contractual Clauses (SCC).\n"
+    },
+    {
+      "doc_key": "sre_incident_runbook",
+      "title": "SRE SEV-1 Incident Response Runbook",
+      "filename": "sre_incident_runbook.md",
+      "category": "runbook",
+      "tags": ["sre", "sev-1", "incident", "failover"],
+      "content": "# SRE SEV-1 Incident Response Runbook\n\n## Severity Definitions and Response SLAs\n| Severity | Impact | Acknowledge SLA | Status Update Cadence |\n| --- | --- | --- | --- |\n| SEV-1 | Complete outage or cross-tenant risk | 15 minutes | Every 30 minutes |\n| SEV-2 | Degraded latency > 2000ms | 30 minutes | Every 2 hours |\n| SEV-3 | Minor non-critical defect | 4 hours | Daily |\n\n## AuthGateway Error Codes\nError code ERR-4012 indicates an expired JWT signing certificate inside AuthGateway; immediately rotate active JWKS keys via KeyVaultService and purge Redis session cache. Error code ERR-5038 indicates Qdrant shard unavailability; fail over reads to PostgreSQL pgvector by switching VECTOR_STORE_READ_BACKEND=pgvector.\n\n## Escalation\nThe On-Call Engineer pages the CISO and SRE Team Lead within 10 minutes of confirming any SEV-1 security incident. Postmortem documents are due within 72 hours.\n"
+    },
+    {
+      "doc_key": "disaster_recovery_plan",
+      "title": "Business Continuity and Disaster Recovery Plan",
+      "filename": "disaster_recovery_plan.md",
+      "category": "runbook",
+      "tags": ["dr", "rto", "rpo", "backup"],
+      "content": "# Business Continuity and Disaster Recovery Plan\n\n## Recovery Objectives\n| Tier | Services | Target RTO | Target RPO | Backup Schedule |\n| --- | --- | --- | --- | --- |\n| Tier-1 | PaymentAPI, AuthGateway | 15 minutes | 5 minutes | Continuous WAL + Hourly Snapshot |\n| Tier-2 | KnowledgeSearchAPI, VectorIndex | 45 minutes | 15 minutes | Hourly Snapshot |\n| Tier-3 | AnalyticsPortal, Reporting | 4 hours | 1 hour | Daily Snapshot |\n\n## Failover Execution\nPrimary PostgreSQL cluster runs in us-east-1 with synchronous standby in us-west-2. Quarterly DR failover drills are mandated by ISO-27001 and verified by the SRE Team.\n"
+    },
+    {
+      "doc_key": "platform_architecture_rfc",
+      "title": "RFC-014 Dual Vector Storage & RAG Pipeline",
+      "filename": "rfc_014_architecture.md",
+      "category": "architecture",
+      "tags": ["rfc", "qdrant", "pgvector", "rag"],
+      "content": "# RFC-014 Dual Vector Storage & RAG Pipeline\n\n## Context and Decision\nSearchEngine requires dual vector indexing across Qdrant (v1.12) and PostgreSQL pgvector (HNSW cosine index) to eliminate single-vendor lock-in. Dense vectors use sentence-transformers/all-MiniLM-L6-v2 (384 dimensions, L2-normalized) paired with BM25Okapi sparse retrieval and Reciprocal Rank Fusion (RRF k=60).\n\n## Reranking and Pre-Retrieval Security\nCandidates are reranked by CrossEncoder ms-marco-MiniLM-L-6-v2 on CPU before entering the token-budgeted ContextAssembler (2600 token evidence budget). Tenant and document ACL predicates are enforced strictly before retrieval inside Qdrant payload filters, pgvector SQL WHERE clauses, and BM25 masks.\n"
+    },
+    {
+      "doc_key": "vendor_msa_cloudcorp",
+      "title": "CloudCorp Enterprise Master Services Agreement",
+      "filename": "vendor_msa_cloudcorp.md",
+      "category": "legal_contract",
+      "tags": ["vendor", "msa", "sla", "legal"],
+      "content": "# CloudCorp Enterprise Master Services Agreement\n\n## Service Level Commitment\nCloudCorp guarantees 99.95% monthly uptime SLA for managed Kubernetes and object storage services. Monthly downtime exceeding 0.05% entitles Customer to a 10% service credit; downtime exceeding 1.0% entitles Customer to a 25% credit.\n\n## Notice and Termination\nEither party may terminate for convenience with 60 days written notice. Data export remains accessible for 45 days post-termination before cryptographic erasure.\n"
+    },
+    {
+      "doc_key": "q3_financial_summary",
+      "title": "Q3 2026 Financial Performance & Infrastructure Spend",
+      "filename": "q3_2026_financials.md",
+      "category": "finance",
+      "tags": ["finance", "arr", "budget", "q3"],
+      "content": "# Q3 2026 Financial Performance & Infrastructure Spend\n\n## Revenue Highlights\nAnnual Recurring Revenue (ARR) reached $28.4M in Q3 2026, up 42% year-over-year. Gross margin expanded to 79.2%, driven by migrating embedding inference from external APIs to local CPU SentenceTransformers clusters.\n\n## Infrastructure Budget\nCloud compute and vector storage spend totaled $142,000 per month (down 28% from Q2). Q4 budget allocates $180,000 for multi-region HA upgrades and external SOC 2 Type II penetration testing.\n"
+    },
+    {
+      "doc_key": "mcp_integration_spec",
+      "title": "MCP Server Integration Specification",
+      "filename": "mcp_integration_spec.md",
+      "category": "architecture",
+      "tags": ["mcp", "json-rpc", "tools", "security"],
+      "content": "# MCP Server Integration Specification\n\n## Protocol and Authentication\nThe platform exposes a Model Context Protocol (MCP) JSON-RPC 2.0 endpoint at POST /mcp requiring Bearer JWT authentication. All tool calls are tenant-isolated, rate-limited to 120 requests per minute per user, and logged to audit_logs.\n\n## Tool Catalog Separation\nRead-only tools (search_documents, get_document, retrieve_chunks, query_knowledge_base, summarize_document, compare_documents, list_collections, get_document_metadata, get_citations) require mcp:read permission. Destructive tool delete_document requires documents:delete permission and explicit confirm=true.\n"
+    },
+    {
+      "doc_key": "data_classification_policy",
+      "title": "Data Classification and Handling Policy",
+      "filename": "data_classification_policy.md",
+      "category": "security_policy",
+      "tags": ["classification", "pii", "acl"],
+      "content": "# Data Classification and Handling Policy\n\n## Classification Tiers\n1. Public: Approved external documentation and press releases.\n2. Internal: Workspace-visible engineering specs, RFCs, and runbooks.\n3. Confidential: Restricted to named users or teams via DocumentACL (e.g., vendor contracts, financials).\n4. Restricted Executive: Owner-only visibility (e.g., M&A memos, board packages).\n\n## Handling Rules\nPII must never be stored in unencrypted application logs. Untrusted external documents ingested into RAG are scanned for prompt-injection payloads and wrapped inside XML isolation boundaries.\n"
+    },
+    {
+      "doc_key": "api_deprecation_roadmap",
+      "title": "API v0 Deprecation and Migration Guide",
+      "filename": "api_v0_migration.md",
+      "category": "product_spec",
+      "tags": ["api", "migration", "roadmap"],
+      "content": "# API v0 Deprecation and Migration Guide\n\n## Timeline\nLegacy /api/v0 endpoints are deprecated as of October 1, 2026 and will be sunset on March 31, 2027. Customers must migrate integrations to /api/v1 which enforces Pydantic v2 validation, cursor pagination, and correlation IDs on all responses.\n\n## Breaking Changes\nDocument search moved from GET /api/v0/find to POST /api/v1/search with explicit mode (hybrid, dense, sparse) and fusion_method (rrf, weighted) parameters.\n"
+    }
+  ],
+  "cases": [
+    {"case_key": "C01", "question": "What encryption standard protects customer data at rest?", "expected_answer": "Customer data at rest is encrypted using AES-256-GCM managed by KeyVaultService.", "relevant_doc_keys": ["security_policy_v1"], "difficulty": "easy"},
+    {"case_key": "C02", "question": "How often must production signing keys and database credentials rotate?", "expected_answer": "Production signing keys and database credentials must rotate every 90 days.", "relevant_doc_keys": ["security_policy_v1"], "difficulty": "easy"},
+    {"case_key": "C03", "question": "What is the target RTO and RPO for Tier-1 services like PaymentAPI?", "expected_answer": "Tier-1 services have a target RTO of 15 minutes and target RPO of 5 minutes.", "relevant_doc_keys": ["disaster_recovery_plan"], "difficulty": "easy"},
+    {"case_key": "C04", "question": "What does error code ERR-4012 mean and how do you remediate it?", "expected_answer": "ERR-4012 indicates an expired JWT signing certificate in AuthGateway; rotate active JWKS keys via KeyVaultService and purge Redis session cache.", "relevant_doc_keys": ["sre_incident_runbook"], "difficulty": "medium"},
+    {"case_key": "C05", "question": "What should on-call engineers do when ERR-5038 occurs?", "expected_answer": "ERR-5038 indicates Qdrant shard unavailability; fail over reads to PostgreSQL pgvector by switching VECTOR_STORE_READ_BACKEND=pgvector.", "relevant_doc_keys": ["sre_incident_runbook"], "difficulty": "medium"},
+    {"case_key": "C06", "question": "What is the acknowledge SLA for a SEV-1 outage?", "expected_answer": "SEV-1 outages have a 15-minute acknowledge SLA and status updates every 30 minutes.", "relevant_doc_keys": ["sre_incident_runbook"], "difficulty": "easy"},
+    {"case_key": "C07", "question": "What is the Q3 2026 ARR and gross margin?", "expected_answer": "ARR reached $28.4M in Q3 2026 (up 42% YoY) with 79.2% gross margin.", "relevant_doc_keys": ["q3_financial_summary"], "difficulty": "easy"},
+    {"case_key": "C08", "question": "What monthly uptime SLA does CloudCorp guarantee and what credits apply?", "expected_answer": "CloudCorp guarantees 99.95% monthly uptime SLA; downtime above 0.05% gives 10% credit and above 1.0% gives 25% credit.", "relevant_doc_keys": ["vendor_msa_cloudcorp"], "difficulty": "medium"},
+    {"case_key": "C09", "question": "When is legacy API v0 sunset and what replaces GET /api/v0/find?", "expected_answer": "API v0 sunsets March 31, 2027; document search moves to POST /api/v1/search with mode and fusion_method.", "relevant_doc_keys": ["api_deprecation_roadmap"], "difficulty": "medium"},
+    {"case_key": "C10", "question": "What is the GDPR data subject deletion deadline?", "expected_answer": "GDPR data subject deletion requests must be fulfilled within 30 days by the Data Protection Officer.", "relevant_doc_keys": ["compliance_addendum_2026"], "difficulty": "easy"},
+    {"case_key": "C11", "question": "Which embedding model and reranker does RFC-014 specify?", "expected_answer": "sentence-transformers/all-MiniLM-L6-v2 (384 dimensions) for embeddings and CrossEncoder ms-marco-MiniLM-L-6-v2 for reranking.", "relevant_doc_keys": ["platform_architecture_rfc"], "difficulty": "medium"},
+    {"case_key": "C12", "question": "What are the MCP server rate limit and delete_document authorization rules?", "expected_answer": "MCP is rate-limited to 120 requests per minute per user; delete_document requires documents:delete permission and confirm=true.", "relevant_doc_keys": ["mcp_integration_spec"], "difficulty": "medium"},
+    {"case_key": "C13", "question": "What is the standard application log retention period across policy documents?", "expected_answer": "Conflicting sources: Security Policy v1 states 90 days whereas SOC 2 Type II Compliance Addendum 2026 states 365 days.", "relevant_doc_keys": ["security_policy_v1", "compliance_addendum_2026"], "difficulty": "conflicting"},
+    {"case_key": "C14", "question": "How does AuthGateway support both OAuth2 security and SOC 2 audit logging?", "expected_answer": "AuthGateway depends on OAuth2/OIDC with JWT tokens and hardware MFA, and integrates with AuditVault to record privileged access decisions.", "relevant_doc_keys": ["security_policy_v1", "compliance_addendum_2026"], "difficulty": "multi_hop"},
+    {"case_key": "C15", "question": "Which standards mandate access reviews and quarterly DR failover drills?", "expected_answer": "ISO-27001 governs quarterly user access reviews operated by the Security Team and mandates quarterly DR failover drills verified by the SRE Team.", "relevant_doc_keys": ["security_policy_v1", "disaster_recovery_plan"], "difficulty": "multi_hop"},
+    {"case_key": "C16", "question": "What are the four data classification tiers and how are untrusted documents handled?", "expected_answer": "Public, Internal, Confidential, and Restricted Executive. Untrusted RAG documents are scanned for prompt injection and wrapped in XML isolation boundaries.", "relevant_doc_keys": ["data_classification_policy"], "difficulty": "medium"},
+    {"case_key": "C17", "question": "How much notice is required to terminate the CloudCorp MSA for convenience?", "expected_answer": "60 days written notice, with data export accessible for 45 days post-termination.", "relevant_doc_keys": ["vendor_msa_cloudcorp"], "difficulty": "easy"},
+    {"case_key": "C18", "question": "What drove the reduction in monthly cloud compute and vector storage spend in Q3?", "expected_answer": "Monthly cloud compute and vector storage spend dropped 28% to $142,000 per month, while local CPU SentenceTransformers boosted gross margin to 79.2%.", "relevant_doc_keys": ["q3_financial_summary"], "difficulty": "hard"},
+    {"case_key": "C19", "question": "Where are tenant and ACL filters applied in the retrieval pipeline according to RFC-014?", "expected_answer": "Strictly before retrieval inside Qdrant payload filters, pgvector SQL WHERE clauses, and BM25 masks.", "relevant_doc_keys": ["platform_architecture_rfc"], "difficulty": "medium"},
+    {"case_key": "C20", "question": "What is the target RTO and RPO for KnowledgeSearchAPI?", "expected_answer": "Tier-2 KnowledgeSearchAPI targets 45 minutes RTO and 15 minutes RPO with hourly snapshots.", "relevant_doc_keys": ["disaster_recovery_plan"], "difficulty": "easy"},
+    {"case_key": "C21", "question": "How long after a SEV-1 security incident must the postmortem document be completed?", "expected_answer": "Postmortem documents are due within 72 hours.", "relevant_doc_keys": ["sre_incident_runbook"], "difficulty": "easy"},
+    {"case_key": "C22", "question": "What is the Q4 2026 budget allocation for multi-region HA and penetration testing?", "expected_answer": "Q4 budget allocates $180,000 for multi-region HA upgrades and SOC 2 Type II penetration testing.", "relevant_doc_keys": ["q3_2026_financials", "q3_financial_summary"], "difficulty": "easy"},
+    {"case_key": "C23", "question": "What is the CEO's favorite lunch restaurant in Zurich?", "expected_answer": "Insufficient information in authorized enterprise documents.", "relevant_doc_keys": [], "difficulty": "unanswerable"},
+    {"case_key": "C24", "question": "What is the exact quantum battery capacity of our Mars rover prototype?", "expected_answer": "Insufficient information in authorized enterprise documents.", "relevant_doc_keys": [], "difficulty": "unanswerable"}
+  ]
+}
