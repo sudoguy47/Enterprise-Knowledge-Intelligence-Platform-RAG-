@@ -8,6 +8,7 @@ A full-stack, multi-tenant **Enterprise Knowledge Intelligence Platform** engine
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL pgvector](https://img.shields.io/badge/PostgreSQL_16-pgvector-4169E1?logo=postgresql&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-v1.12.6-DC244C)
+![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)
 ![Status](https://img.shields.io/badge/Status-v1.0.0_Verified-10B981)
 
 [Documentation](docs/README.md) · [Architecture & Diagrams](docs/architecture/README.md) · [API Reference](docs/api/api_reference.md) · [Benchmark Report](evaluation/experiments/BENCHMARK_REPORT.md) · [Project Audit](docs/PROJECT_AUDIT.md) · [Security Model](docs/security/security_model.md)
@@ -259,9 +260,16 @@ _(Additional screenshots for Dashboard, AI Chat, RAG Playground, Knowledge Graph
 
 ---
 
-## Security, Contributing & License
+## License
+
+This project is licensed under the **Apache License, Version 2.0** (`SPDX-License-Identifier: Apache-2.0`).
+
+**Copyright 2026 Sreyas**
+
+You may use, modify, and distribute this project's original source code subject to the terms and conditions of the license. See the [LICENSE](LICENSE) file for the complete official license text and [NOTICE](NOTICE) for attribution notices.
+
+Third-party dependencies, pre-trained models, container images, fonts, and external APIs are subject to separate licensing terms — notably **`PyMuPDF` (`1.28.2`)**, which is dual-licensed under **GNU AGPL-3.0 / Artifex Commercial License**. See [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) for the complete compatibility audit.
 
 - **Security:** See [SECURITY.md](SECURITY.md) and [docs/security/security_model.md](docs/security/security_model.md).
 - **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-- **License:** No project `LICENSE` file has been selected yet by the repository owner. See [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) for dependency licenses (including `PyMuPDF` AGPL-3.0/commercial dual licensing).
 - **Maintainer:** Sreyas ([@sudoguy47](https://github.com/sudoguy47))
