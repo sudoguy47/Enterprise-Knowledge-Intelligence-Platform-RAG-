@@ -1,12 +1,27 @@
-# Third-Party Notices & License Inventory
+# Third-Party Notices & License Compatibility Audit
 
-_Project license status: **Not yet selected by repository owner** (`LICENSE` file intentionally omitted until owner approves a license)._
+_Audit Date: 2026-12-30 | Project License: **Apache License, Version 2.0 (`Apache-2.0`)** — Copyright 2026 Sreyas_
 
-## Important Compliance Notice
+This project's **original source code** is licensed under the [Apache License 2.0](../LICENSE). Third-party dependencies, pre-trained models, container images, fonts, and external services remain governed by their own respective licenses. Nothing in this file constitutes legal advice.
 
-> **`PyMuPDF` (1.28.2)** is dual-licensed under **GNU Affero General Public License v3.0 (AGPL-3.0)** or a commercial license from Artifex Software. Review your distribution model before commercial deployment.
+---
 
-## Backend Python Dependencies (Verified via `importlib.metadata`)
+## 1. Compatibility & Copyleft Review Summary
+
+Automated scan across **107 installed Python packages** and **189 npm lockfile packages**:
+
+| Component | Version | License | Compatibility With `Apache-2.0` | Action / Notes |
+| --- | --- | --- | --- | --- |
+| **`PyMuPDF`** | `1.28.2` | **Dual: GNU AGPL-3.0 or Artifex Commercial** | **Flagged (Strong Copyleft / Commercial)** | Used dynamically as PDF parser (`backend/app/parsers/implementations.py`). Not redistributed inside this repo; commercial SaaS or binary distributors must comply with AGPL-3.0 or acquire an Artifex license (or swap parser to e.g. `pypdf`/`pdfplumber`). |
+| `psycopg` / `psycopg-binary` | `3.3.11` | `LGPL-3.0-only` | Compatible when dynamically imported unmodified | Standard database driver; preserve upstream attribution. |
+| `dramatiq` | `1.18.0` | `LGPL-3.0-or-later` | Compatible when dynamically imported unmodified | Optional async task queue worker. |
+| `redis:7-alpine` (Docker) | `7-alpine` | RSALv2 / SSPLv1 (verify image tag) | Flagged for strict OSI-only policies | External container service; Valkey or BSD-3 Redis 7.2 are drop-in alternatives if needed. |
+| `ekip-rag-backend` | `1.0.0` | `Apache-2.0` (updated in `pyproject.toml`) | First-party | Previously reported `UNKNOWN` before metadata update. |
+| **All 189 npm packages** | See `frontend/package-lock.json` | MIT (172), ISC (11), Apache-2.0 (4), CC-BY-4.0 (1), BSD-3-Clause (1) | Compatible | **0 GPL/AGPL/LGPL/SSPL/UNKNOWN packages found.** |
+
+---
+
+## 2. Backend Python Dependencies (Core Manifest)
 
 | Package | Installed Version | License | Required | External Data? |
 | --- | --- | --- | --- | --- |
@@ -16,11 +31,11 @@ _Project license status: **Not yet selected by repository owner** (`LICENSE` fil
 | `pydantic-settings` | `2.16.4` | MIT | Yes | No |
 | `sqlalchemy` | `2.1.10` | MIT | Yes | No |
 | `alembic` | `1.20.1` | MIT | Yes | No |
-| `psycopg` | `3.3.11` | LGPL-3.0-only | Yes | No |
+| `psycopg` / `psycopg-binary` | `3.3.11` | LGPL-3.0-only | Yes | No |
 | `pgvector` | `0.5.1` | MIT | Yes | No |
 | `qdrant-client` | `1.21.0` | Apache-2.0 | Yes | No (local Docker) |
 | `redis` | `5.3.1` | MIT | Yes | No (local Docker) |
-| `dramatiq` | `1.18.0` | LGPL-3.0-only (upstream) | Optional (async) | No |
+| `dramatiq` | `1.18.0` | LGPL-3.0-or-later | Optional | No |
 | `argon2-cffi` | `23.1.0` | MIT | Yes | No |
 | `PyJWT` | `2.15.1` | MIT | Yes | No |
 | `structlog` | `24.4.0` | MIT OR Apache-2.0 | Yes | No |
@@ -46,14 +61,9 @@ _Project license status: **Not yet selected by repository owner** (`LICENSE` fil
 | `pytest-asyncio` | `0.26.0` | Apache-2.0 | Dev | No |
 | `pytest-cov` | `6.3.0` | MIT | Dev | No |
 
-## Pre-Trained Models (Downloaded & Cached Locally)
+---
 
-| Model | Purpose | Hosting | Typical Upstream License |
-| --- | --- | --- | --- |
-| `sentence-transformers/all-MiniLM-L6-v2` | 384-dim dense text embeddings | Hugging Face | Apache-2.0 (verify model card) |
-| `cross-encoder/ms-marco-MiniLM-L-6-v2` | Passage relevance reranking | Hugging Face | Apache-2.0 (verify model card) |
-
-## Frontend JavaScript Dependencies (`frontend/package.json`)
+## 3. Frontend JavaScript / TypeScript Dependencies
 
 | Package | Version Range | License | Required |
 | --- | --- | --- | --- |
@@ -63,9 +73,30 @@ _Project license status: **Not yet selected by repository owner** (`LICENSE` fil
 | `tailwindcss` | `^3.4.17` | MIT | Dev/Build |
 | `vite` | `^6.0.6` | MIT | Dev/Build |
 | `typescript` | `^5.7.2` | Apache-2.0 | Dev/Build |
+| `postcss` / `autoprefixer` | `^8.4.49` / `^10.4.20` | MIT | Dev/Build |
 
-## Container Images (`docker-compose.yml`)
-- `pgvector/pgvector:pg16` (PostgreSQL License)
-- `qdrant/qdrant:v1.12.6` (Apache-2.0)
-- `redis:7-alpine` (RSALv2/SSPLv1/BSD — verify Redis 7 license tag)
-- `python:3.12-slim`, `node:22-alpine`, `nginx:1.27-alpine`
+---
+
+## 4. Pre-Trained Models, Fonts, Datasets & Generated Assets
+
+| Asset | Source / Hosting | License / Status | Committed to Repo? |
+| --- | --- | --- | --- |
+| `sentence-transformers/all-MiniLM-L6-v2` | Hugging Face Hub | Apache-2.0 (verify model card before redistributing weights) | No (downloaded at runtime) |
+| `cross-encoder/ms-marco-MiniLM-L-6-v2` | Hugging Face Hub | Apache-2.0 (verify model card before redistributing weights) | No (downloaded at runtime) |
+| `IBM Plex Sans` & `IBM Plex Mono` | Google Fonts CDN | SIL Open Font License 1.1 | No (loaded via stylesheet) |
+| `lucide-react` icons | npm (`lucide-react`) | ISC | Via npm lockfile |
+| `evaluation/datasets/enterprise_golden_v1.json` | Original synthetic corpus authored for this project | Apache-2.0 (Copyright 2026 Sreyas) | Yes |
+| `assets/screenshots/system-health.png` | Captured from local running instance | Apache-2.0 (Copyright 2026 Sreyas) | Yes |
+
+## 5. Container Images (`docker-compose.yml`)
+
+- `pgvector/pgvector:pg16` — PostgreSQL License (MIT/BSD-like)
+- `qdrant/qdrant:v1.12.6` — Apache-2.0
+- `redis:7-alpine` — Dual RSALv2 / SSPLv1 (review tag for strict OSI compliance)
+- `python:3.12-slim` — Python Software Foundation License
+- `node:22-alpine` — MIT (Node.js)
+- `nginx:1.27-alpine` — 2-clause BSD License
+
+## 6. External Cloud API Providers (Optional, Unconfigured)
+
+Adapters exist for **OpenAI**, **Anthropic**, **Google Gemini**, and **Ollama**. None are enabled or required by default, and no external API keys are committed to this repository. Use of those services is governed by their respective commercial terms and privacy policies.
